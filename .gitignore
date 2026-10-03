@@ -1,0 +1,22 @@
+# Virtual environment
+qa_env/
+qaenv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Data too large/unnecessary
+data/raw/
+data/processed/
+processed.zip
+*.zip
+
+# Environment secrets
+.env
+.venv
+
+# OS/editor junk
+.DS_Store
+.vscode/
