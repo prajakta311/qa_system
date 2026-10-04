@@ -14,9 +14,9 @@ def load_base_model():
 
     model = Qwen2VLForConditionalGeneration.from_pretrained(
         model_id,
-        torch_dtype=torch.float16,
-        device_map="auto"
-    )
+        torch_dtype=torch.float32,
+        device_map=None 
+    ).to("cpu")
 
     # Limit image resolution to control memory usage.
     # min_pixels/max_pixels bound how many visual tokens an image

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>DocuMind - Document Q&A</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        input,
+        button {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            background: #999;
+        }
+
+        #answer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            display: none;
+        }
+
+        #preview {
+            max-width: 100%;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>DocuMind</h1>
+    <p>Upload a document image and ask a question about it.</p>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <img id="preview">
+
+    <input type="text" id="questionInput" placeholder="e.g. What is the total amount due?">
+
+    <button id="askButton">Ask</button>
+
+    <div id="answer"></div>
+
+    <script>
+        const imageInput = document.getElementById("imageInput");
+        const preview = document.getElementById("preview");
+        const askButton = document.getElementById("askButton");
+        const answerDiv = document.getElementById("answer");
+
+        // Show a preview of the selected image
+        imageInput.addEventListener("change", () => {
+            const file = imageInput.files[0];
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = "block";
+            }
+        });
+
+        // When "Ask" is clicked, send the image + question to our /ask endpoint
+        askButton.addEventListener("click", async () => {
+            const file = imageInput.files[0];
+            const question = document.getElementById("questionInput").value;
+
+            if (!file || !question) {
+                alert("Please upload an image and type a question.");
+                return;
+            }
+
+            askButton.disabled = true;
+            askButton.textContent = "Thinking...";
+            answerDiv.style.display = "none";
+
+            // FormData is how we send a file + text together in one request
+            const formData = new FormData();
+            formData.append("image", file);
+            formData.append("question", question);
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+
+                answerDiv.textContent = "Answer: " + data.answer;
+                answerDiv.style.display = "block";
+            } catch (error) {
+                answerDiv.textContent = "Error: " + error.message;
+                answerDiv.style.display = "block";
+            }
+
+            askButton.disabled = false;
+            askButton.textContent = "Ask";
+        });
+    </script>
+</body>
+
+</html>

@@ -6,9 +6,13 @@ import io
 import torch
 from transformers import Qwen2VLForConditionalGeneration, AutoProcessor
 from qwen_vl_utils import process_vision_info
+from fastapi.responses import FileResponse
 
 app = FastAPI()
 
+@app.get("/")
+def serve_frontend():
+    return FileResponse("index.html")
 # Load the model ONCE when the server starts — not per request, as it will make every API call very slow.
 
 print("Loading model, please wait...")
@@ -17,9 +21,9 @@ model_id = "Qwen/Qwen2-VL-2B-Instruct"
 
 model = Qwen2VLForConditionalGeneration.from_pretrained(
     model_id,
-    torch_dtype=torch.float16,
-    device_map="auto"
-)
+    torch_dtype=torch.float32,
+    device_map=None 
+).to("cpu")
 
 processor = AutoProcessor.from_pretrained(model_id, min_pixels=256 * 28 * 28, max_pixels=1024 * 28 * 28)
 
