@@ -20,3 +20,6 @@ processed.zip
 # OS/editor junk
 .DS_Store
 .vscode/
+
+#Models
+storage/

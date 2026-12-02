@@ -1,120 +1,466 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>DocuMind - Document Q&A</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DocuMind</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 600px;
-            margin: 40px auto;
-            padding: 0 20px;
+        :root {
+            --paper: #F4F6F8;
+            --panel: #FFFFFF;
+            --ink: #161C24;
+            --muted: #5B6673;
+            --line: #D5DBE2;
+            --accent: #14605C;
+            --danger: #B3261E;
+            --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+            --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
 
-        h1 {
-            color: #333;
-        }
-
-        input,
-        button {
-            padding: 10px;
-            margin: 10px 0;
-            width: 100%;
+        * {
             box-sizing: border-box;
         }
 
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font: 15px/1.55 var(--sans);
+        }
+
+        .wrap {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 40px 24px 64px;
+        }
+
+        header {
+            margin-bottom: 36px;
+        }
+
+        h1 {
+            font: 500 34px/1.1 var(--serif);
+            margin: 0 0 8px;
+            letter-spacing: -0.01em;
+        }
+
+        header p {
+            margin: 0;
+            color: var(--muted);
+            max-width: 52ch;
+        }
+
+        h2 {
+            font: 600 15px/1.2 var(--sans);
+            margin: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(260px, 330px) 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+
+        .sec-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--ink);
+            margin-bottom: 14px;
+        }
+
+        .count {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        button,
+        .btn {
+            font: inherit;
             cursor: pointer;
-            font-size: 16px;
+            border-radius: 6px;
+            padding: 9px 16px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            display: inline-block;
         }
 
         button:disabled {
-            background: #999;
+            opacity: 0.55;
+            cursor: wait;
         }
 
-        #answer {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f0f0f0;
-            border-radius: 5px;
-            display: none;
+        .btn.secondary {
+            background: var(--panel);
+            color: var(--accent);
         }
 
-        #preview {
-            max-width: 100%;
-            margin-top: 10px;
-            display: none;
+        .link {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--muted);
+            font-size: 13px;
+            text-decoration: underline;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        #drop.over {
+            outline: 2px dashed var(--accent);
+            outline-offset: 6px;
+        }
+
+        ul {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+        }
+
+        #pages li {
+            display: grid;
+            grid-template-columns: 44px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        #pages img {
+            width: 44px;
+            height: 56px;
+            object-fit: cover;
+            object-position: top;
+            border: 1px solid var(--line);
+            background: var(--panel);
+        }
+
+        .name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+
+        .empty {
+            color: var(--muted);
+            margin: 14px 0 0;
+        }
+
+        label.field {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input[type=text],
+        select {
+            font: inherit;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--panel);
+            color: var(--ink);
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            align-items: end;
+        }
+
+        .row>div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #status {
+            min-height: 1.5em;
+            margin: 14px 0 0;
+            color: var(--muted);
+        }
+
+        #status.error {
+            color: var(--danger);
+        }
+
+        #result {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+        }
+
+        .answer {
+            font: 400 26px/1.3 var(--serif);
+            margin: 0 0 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .source {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .source img {
+            width: 150px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            display: block;
+        }
+
+        .source .cap {
+            margin: 0 0 4px;
+        }
+
+        .others {
+            margin-top: 12px;
+        }
+
+        .others li {
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            padding: 4px 0;
+            font-size: 13.5px;
+        }
+
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 36px;
+            }
+
+            .source {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #result {
+                animation: rise .25s ease-out;
+            }
+
+            @keyframes rise {
+                from {
+                    opacity: 0;
+                    transform: translateY(4px);
+                }
+            }
         }
     </style>
 </head>
 
 <body>
-    <h1>DocuMind</h1>
-    <p>Upload a document image and ask a question about it.</p>
+    <div class="wrap">
+        <header>
+            <h1>DocuMind</h1>
+            <p>Add pages from your documents, then ask questions. Each question searches every page you have added and
+                reads the best match.</p>
+        </header>
 
-    <input type="file" id="imageInput" accept="image/*">
-    <img id="preview">
+        <div class="grid">
+            <section id="drop" aria-labelledby="lib-title">
+                <div class="sec-head">
+                    <h2 id="lib-title">Library</h2><span class="count" id="count"></span>
+                </div>
+                <label class="btn secondary" for="files">Add pages</label>
+                <input id="files" type="file" accept="image/*" multiple hidden>
+                <p class="empty" id="empty">No pages yet. Add a scan or photo of a document page (PNG or JPG). You can
+                    also drop files here.</p>
+                <ul id="pages"></ul>
+            </section>
 
-    <input type="text" id="questionInput" placeholder="e.g. What is the total amount due?">
+            <section aria-labelledby="ask-title">
+                <div class="sec-head">
+                    <h2 id="ask-title">Ask</h2>
+                </div>
+                <label class="field" for="question">Your question</label>
+                <input id="question" type="text" placeholder="For example: What is the total amount due?"
+                    autocomplete="off">
+                <div class="row">
+                    <div>
+                        <label class="field" for="scope">Search in</label>
+                        <select id="scope">
+                            <option value="">All pages</option>
+                        </select>
+                    </div>
+                    <button id="askBtn" type="button">Ask</button>
+                </div>
+                <p id="status" role="status"></p>
 
-    <button id="askButton">Ask</button>
-
-    <div id="answer"></div>
+                <div id="result" hidden>
+                    <p class="answer" id="answer"></p>
+                    <div class="source">
+                        <a id="srcLink" href="#" target="_blank" rel="noopener"><img id="srcImg"
+                                alt="The page the answer came from"></a>
+                        <div>
+                            <p class="cap" id="srcCap"></p>
+                            <div class="others" id="others" hidden>
+                                <span class="meta">Other close matches</span>
+                                <ul id="otherList"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
 
     <script>
-        const imageInput = document.getElementById("imageInput");
-        const preview = document.getElementById("preview");
-        const askButton = document.getElementById("askButton");
-        const answerDiv = document.getElementById("answer");
+        const $ = (id) => document.getElementById(id);
 
-        // Show a preview of the selected image
-        imageInput.addEventListener("change", () => {
-            const file = imageInput.files[0];
-            if (file) {
-                preview.src = URL.createObjectURL(file);
-                preview.style.display = "block";
+        function el(tag, attrs, ...kids) {
+            const node = document.createElement(tag);
+            for (const [k, v] of Object.entries(attrs || {})) {
+                if (k === "class") node.className = v;
+                else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+                else node.setAttribute(k, v);
             }
-        });
+            for (const kid of kids) node.append(kid);
+            return node;
+        }
 
-        // When "Ask" is clicked, send the image + question to our /ask endpoint
-        askButton.addEventListener("click", async () => {
-            const file = imageInput.files[0];
-            const question = document.getElementById("questionInput").value;
+        async function api(path, options) {
+            const res = await fetch(path, options);
+            let data = null;
+            try { data = await res.json(); } catch (e) { }
+            if (!res.ok) {
+                const detail = data && data.detail;
+                throw new Error(typeof detail === "string" ? detail : "Request failed (" + res.status + ")");
+            }
+            return data;
+        }
 
-            if (!file || !question) {
-                alert("Please upload an image and type a question.");
-                return;
+        function setStatus(message, isError) {
+            const node = $("status");
+            node.textContent = message || "";
+            node.className = isError ? "error" : "";
+        }
+
+        function renderLibrary(pages) {
+            const previous = $("scope").value;
+            $("count").textContent = pages.length === 1 ? "1 page" : pages.length + " pages";
+            $("empty").hidden = pages.length > 0;
+
+            const list = $("pages");
+            list.replaceChildren();
+            for (const page of pages) {
+                list.append(el("li", {},
+                    el("img", { src: page.image_url, alt: "", loading: "lazy" }),
+                    el("div", {},
+                        el("div", { class: "name", title: page.filename }, page.filename),
+                        el("div", { class: "meta" }, page.chars > 0 ? page.chars + " characters read" : "No text found")),
+                    el("button", { class: "link", type: "button", onclick: () => removePage(page) }, "Remove")));
             }
 
-            askButton.disabled = true;
-            askButton.textContent = "Thinking...";
-            answerDiv.style.display = "none";
+            const scope = $("scope");
+            scope.replaceChildren(el("option", { value: "" }, "All pages"));
+            for (const page of pages) scope.append(el("option", { value: page.page_id }, page.filename));
+            scope.value = pages.some((p) => p.page_id === previous) ? previous : "";
+        }
 
-            // FormData is how we send a file + text together in one request
-            const formData = new FormData();
-            formData.append("image", file);
-            formData.append("question", question);
+        async function loadLibrary() {
+            renderLibrary(await api("/documents"));
+        }
 
+        async function uploadFiles(files) {
+            const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+            if (!images.length) { setStatus("Choose PNG or JPG images.", true); return; }
+            const unreadable = [];
+            for (let i = 0; i < images.length; i++) {
+                setStatus("Reading page " + (i + 1) + " of " + images.length + "...");
+                const body = new FormData();
+                body.append("image", images[i]);
+                try {
+                    const info = await api("/documents", { method: "POST", body });
+                    if (!info.text_found) unreadable.push(images[i].name);
+                } catch (err) {
+                    setStatus(images[i].name + ": " + err.message, true);
+                    await loadLibrary();
+                    return;
+                }
+            }
+            await loadLibrary();
+            setStatus(unreadable.length
+                ? "No text was found on " + unreadable.join(", ") + ". Pick that page under \"Search in\" to ask about it."
+                : "Added " + images.length + (images.length === 1 ? " page." : " pages."));
+        }
+
+        async function removePage(page) {
+            if (!confirm("Remove " + page.filename + " from the library?")) return;
+            try { await api("/documents/" + page.page_id, { method: "DELETE" }); await loadLibrary(); setStatus(""); }
+            catch (err) { setStatus(err.message, true); }
+        }
+
+        function showResult(data) {
+            $("answer").textContent = data.answer;
+            $("srcImg").src = data.source.image_url;
+            $("srcLink").href = data.source.image_url;
+            $("srcCap").textContent = (data.mode === "selected" ? "Answered from the page you chose: " : "Answered from the best match: ") + data.source.filename;
+
+            const others = data.candidates.filter((c) => c.page_id !== data.source.page_id);
+            $("others").hidden = data.mode === "selected" || others.length === 0;
+            const list = $("otherList");
+            list.replaceChildren();
+            for (const c of others) {
+                list.append(el("li", {},
+                    el("span", {}, c.filename),
+                    el("button", { class: "link", type: "button", onclick: () => { $("scope").value = c.page_id; ask(); } }, "Ask this page instead")));
+            }
+            $("result").hidden = false;
+        }
+
+        async function ask() {
+            const question = $("question").value.trim();
+            if (!question) { setStatus("Type a question first.", true); return; }
+            const body = new FormData();
+            body.append("question", question);
+            if ($("scope").value) body.append("page_id", $("scope").value);
+
+            $("askBtn").disabled = true;
+            $("result").hidden = true;
+            setStatus("Searching the library and reading the page. On a CPU this can take a few minutes.");
             try {
-                const response = await fetch("/ask", {
-                    method: "POST",
-                    body: formData
-                });
-                const data = await response.json();
-
-                answerDiv.textContent = "Answer: " + data.answer;
-                answerDiv.style.display = "block";
-            } catch (error) {
-                answerDiv.textContent = "Error: " + error.message;
-                answerDiv.style.display = "block";
+                const data = await api("/ask", { method: "POST", body });
+                if (data.answer === null) { setStatus(data.message, true); return; }
+                showResult(data);
+                setStatus("");
+            } catch (err) {
+                setStatus(err.message, true);
+            } finally {
+                $("askBtn").disabled = false;
             }
+        }
 
-            askButton.disabled = false;
-            askButton.textContent = "Ask";
-        });
+        $("files").addEventListener("change", (e) => { uploadFiles(e.target.files); e.target.value = ""; });
+        $("askBtn").addEventListener("click", ask);
+        $("question").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+
+        const drop = $("drop");
+        drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+        drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+        drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); uploadFiles(e.dataTransfer.files); });
+
+        loadLibrary().catch((err) => setStatus(err.message, true));
     </script>
 </body>
 

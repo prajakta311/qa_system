@@ -1,0 +1,36 @@
+{
+  "pages": 138,
+  "questions": 500,
+  "pages_without_text": 0,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "chunks": 375,
+  "methods": {
+    "tfidf": {
+      "recall@1": 0.618,
+      "recall@3": 0.728,
+      "recall@5": 0.764,
+      "recall@10": 0.792,
+      "mrr": 0.6811452380952381
+    },
+    "dense": {
+      "recall@1": 0.42,
+      "recall@3": 0.582,
+      "recall@5": 0.644,
+      "recall@10": 0.7,
+      "mrr": 0.5136007936507938
+    },
+    "hybrid": {
+      "recall@1": 0.574,
+      "recall@3": 0.694,
+      "recall@5": 0.732,
+      "recall@10": 0.782,
+      "mrr": 0.6444317460317461
+    }
+  },
+  "random_chance": {
+    "recall@1": 0.007246376811594203,
+    "recall@3": 0.021739130434782608,
+    "recall@5": 0.036231884057971016,
+    "recall@10": 0.07246376811594203
+  }
+}
