@@ -2,7 +2,6 @@
 
 Build a personal library of document pages, then ask questions across all of them. DocuMind finds the most relevant page with hybrid retrieval (keywords plus embeddings), has a vision-language model (Qwen2-VL-2B) read it, and returns the answer together with the page it came from.
 
-> **Demo video:** _add link here_
 
 ## What it does
 
@@ -43,19 +42,6 @@ The original plan was to fine-tune Qwen2-VL with QLoRA. Before spending GPU budg
 
 The base model was already strong, so I prioritized retrieval and serving over training. This repository does not contain a trained adapter.
 
-## Retrieval evaluation
-
-`build_corpus.py` collects the unique pages from DocVQA and records which page answers each question. `eval_retrieval.py` indexes those pages and checks where the correct page ranks for every question, for all three retrievers.
-
-| Metric | TF-IDF | Dense (FAISS) | Hybrid | Random |
-|---|---|---|---|---|
-| Pages / questions | _fill in after running_ | | | |
-| recall@1 | _fill in_ | _fill in_ | _fill in_ | |
-| recall@3 | _fill in_ | _fill in_ | _fill in_ | |
-| recall@5 | _fill in_ | _fill in_ | _fill in_ | |
-| MRR | _fill in_ | _fill in_ | _fill in_ | |
-
-DocVQA questions were written with the page in front of the annotator, so many are ambiguous across a whole corpus ("What is the total?"). Treat the numbers as a lower bound for questions written for open search.
 
 ## Project structure
 
